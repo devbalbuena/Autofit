@@ -32,6 +32,7 @@ import { executePrint, initPrintShortcut } from './lib/printEngine.js';
 import { exportHighResPNG, exportHighResPDF } from './lib/exporter.js';
 import { getStudioTemplates, saveStudioTemplate, deleteStudioTemplate } from './lib/templates.js';
 import { logPrintJob } from './lib/audit.js';
+import { initAnnouncer, announce } from './lib/a11y.js';
 
 // Helper to render sheet paper <optgroup> dropdown options
 function renderSheetOptionsHTML(selectedId) {
@@ -389,6 +390,7 @@ document.getElementById('app').innerHTML = `
   ${ComplianceModalHTML()}
   ${ClaimSlipModalHTML()}
   ${CalibrationModalHTML()}
+  <div class="sr-only" aria-live="polite" aria-atomic="true" id="a11y-announcer"></div>
   <div class="print-frame" id="print-frame"></div>
 `;
 
@@ -472,11 +474,14 @@ btnToggleInspector?.addEventListener('click', toggleInspector);
 btnZenMode?.addEventListener('click', toggleZenMode);
 
 // ─── High-Contrast Daylight Theme Switcher ────────────────────────────────────
+initAnnouncer();
+
 function applyTheme(theme) {
   const isDaylight = theme === 'daylight';
   document.body.classList.toggle('daylight-theme', isDaylight);
   if (themeToggleIcon) themeToggleIcon.textContent = isDaylight ? '🌙' : '☀️';
   if (themeToggleLabel) themeToggleLabel.textContent = isDaylight ? 'Dark Studio' : 'Daylight';
+  announce(`Switched to ${isDaylight ? 'Daylight Print Room' : 'Dark Studio'} theme.`);
   try {
     localStorage.setItem('autofit_theme', theme);
   } catch (err) {
@@ -1133,6 +1138,7 @@ async function loadFiles(fileList) {
   setActivePhoto(state.activePhotoIndex);
   historyPanel.refresh();
   toast(`Loaded ${imageFiles.length} photo${imageFiles.length > 1 ? 's' : ''}`, 'success');
+  announce(`Loaded ${imageFiles.length} photos. Total queued customers on sheet: ${state.photos.length}.`);
 }
 
 function loadSinglePhotoFromData({ dataUrl, name, dimensions, thumbUrl, sizeId }) {
