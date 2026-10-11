@@ -3,7 +3,7 @@
 > **Millimeter-accurate, 100% offline photo print sizing toolbox and gang-run layout engine designed for print shops, copy centers, and photo studios.**
 
 [![Vite](https://img.shields.io/badge/Vite-5.x-646CFF?logo=vite&logoColor=white)](https://vitejs.dev/)
-[![Tests](https://img.shields.io/badge/Unit%20Tests-Passing%20(21%2F21)-brightgreen)](https://github.com/devbalbuena/Autofit)
+[![Tests](https://img.shields.io/badge/Unit%20Tests-Passing%20(28%2F28)-brightgreen)](https://github.com/devbalbuena/Autofit)
 [![PWA Ready](https://img.shields.io/badge/PWA-Installable-purple)](https://github.com/devbalbuena/Autofit)
 [![Offline First](https://img.shields.io/badge/Offline-100%25-success)](https://github.com/devbalbuena/Autofit)
 [![Zero Backend](https://img.shields.io/badge/Backend-None%20(Pure%20Client)-blue)](https://github.com/devbalbuena/Autofit)
@@ -13,25 +13,48 @@
 
 ## ✨ Features & Studio Capabilities
 
-### 🛂 Official Passport, Visa & Exam Compliance Standards
-- **Built-in Biometric Standards Database**: Complete compliance specifications for US Visa/Passport, Schengen Visa, Philippine Passport (DFA), PRC Board Exam, Civil Service Exam (CSC), Canada, Japan, and UK Passport.
-- **1-Click "⚡ Apply Specs"**: Automatically configures the exact dimensions, required backdrop color (White, Royal Blue, Studio Red, Light Gray), biometric head height oval guide, and nametag settings.
-- **Quick Search & Filter**: Search standards by country, visa type, or agency in real time.
+### 🎯 Printer Alignment Calibration & Nozzle Diagnostic Sheet
+- **1:1 Scale Verification Square**: Physical 2.00" × 2.00" (50.8 mm) scale target square to measure with a physical ruler before printing client orders.
+- **Hardware Margin Bleed Lines**: Visual overlay lines marking 0.12" (Epson Photo min), 0.20" (standard safe), and 0.50" boundaries to check where your printer rollers clip edges.
+- **CMYK & RGB Nozzle Test Strips**: Cyan, Magenta, Yellow, and Black density step ramps to spot horizontal banding and head clogging before wasting expensive glossy paper.
+- **Center Crosshair Target**: Concentric alignment circles (10mm, 20mm, 30mm, 1-inch) for checking paper feed skew.
 
 ### 👥 Multi-Customer Gang-Run Printing & Batch Actions
 - **Multi-Face Batching on a Single Sheet**: Pack multiple different customer portraits on one bond or photo paper to eliminate paper waste.
 - **Independent Size & Quantity per Customer**: Give Customer #1 two 2×2" passport photos while giving Customer #2 four 1×1" ID photos on the same sheet.
 - **Quick Duplicate Customer (⧉)**: Duplicate any customer photo and package with one click to easily add extra sets.
 - **Batch Queue Actions**: 
+  - `🏷️ Sequence Names`: Automatically batch sequence customer names with a prefix (e.g. `Student #1`, `Employee #1`, `Batch A #1`) across all cards.
   - `✨ Auto-Enhance All`: Apply balanced brightness, contrast, and sharpness across all queued customers simultaneously.
   - `↻ Rotate All +90°`: Rotate all queued photos in 90-degree steps for landscape camera captures.
   - `↺ Reset All`: Reset all filters and rotations across the entire queue.
 - **Inline Customer Renaming**: Click any customer card title in the queue bar to rename them (e.g. `Juan Dela Cruz`), instantly syncing with their ID Name Tag banner.
 - **Queue Reordering**: Move customers left or right using `◀` and `▶` reorder buttons.
 
-### 🧾 Customer Claim Stub & Job Ticket Generator
+### 🧾 Customer Claim Stub & Custom Shop Branding
+- **Customizable Shop Branding**: Edit and persist your studio name, branch telephone number, and turnaround pickup note (e.g., *"Rush — Ready 4:00 PM"*).
 - **Printable Order Receipt Slip**: Generate instant customer job tickets with barcode/order number (`#ORD-XXXXX`), customer name, itemized photo breakdown, date/time, and claim instructions.
 - **Thermal Receipt & Desktop Printer Friendly**: Clean 80mm format designed for fast receipt printing or inclusion in customer delivery envelopes.
+
+### 📊 Studio Print Audit Ledger & Daily Sales CSV Export
+- **Automated Transaction Logging**: Automatically logs every print, PDF export, and PNG download with timestamp, paper format, customer count, photo quantity, and revenue.
+- **1-Click Accounting CSV Download**: Download `autofit-daily-sales-YYYY-MM-DD.csv` for bookkeeping, cashier reconciliation, and point-of-sale audits.
+- **Today's Sales Dashboard**: Real-time summary widget inside the Recent panel showing gross revenue and jobs recorded today.
+
+### 📦 Shop Settings Backup & Migration (.json)
+- **Zero-Cloud Data Migration**: Export all custom paper sizes, custom photo dimensions, studio templates, pricing, and shop branding into a portable `.json` backup file.
+- **1-Click Restore**: Easily import the backup JSON onto any new studio PC or laptop to migrate settings in seconds.
+
+### ⚡ Performance & Ultra-High-Res Memory Throttling
+- **Dual-Layer Image Processing**: Automatically downsamples preview canvas buffers for 48MP+ DSLR camera captures while preserving pristine 300 DPI source resolution for printing, preventing browser tab memory crashes.
+
+### ♿ Accessibility & Screen Reader Live Announcements (WCAG 2.1 AA)
+- **Live State Announcements**: Screen reader live announcements (`aria-live`) for customer additions, paper size changes, quantity adjustments, and theme toggling.
+
+### 🛂 Official Passport, Visa & Exam Compliance Standards
+- **Built-in Biometric Standards Database**: Complete compliance specifications for US Visa/Passport, Schengen Visa, Philippine Passport (DFA), PRC Board Exam, Civil Service Exam (CSC), Canada, Japan, and UK Passport.
+- **1-Click "⚡ Apply Specs"**: Automatically configures the exact dimensions, required backdrop color (White, Royal Blue, Studio Red, Light Gray), biometric head height oval guide, and nametag settings.
+- **Quick Search & Filter**: Search standards by country, visa type, or agency in real time.
 
 ### 💾 Studio Layout Templates
 - **Built-In Workflow Presets**: Instant 1-click loading for standard studio packages:
@@ -51,6 +74,7 @@
 - **Paper Formats**: A4, Letter, Legal, Long Bond / Folio (8.5×13 in), 4×6" photo cards, and custom paper dimensions.
 
 ### 🪪 ID Studio & Portrait Enhancement
+- **Portrait Framing & Scale Presets**: Instant 1-click framing chips (`100% Full`, `125% Bust`, `150% Passport`, `180% Face`) and vertical face positioning (`▲ Top -12%`, `● Center`, `▼ Low +12%`).
 - **Studio Tone Presets**: 1-click "☀️ Warm Studio", "❄️ Cool Tone", "📜 Sepia", and "✨ Auto Balance".
 - **Fine-Grain Color Balance**: Independent color temperature and sepia sliders alongside brightness, contrast, saturation, and sharpness.
 - **ID Name Tag Banners**: Official white nametag bar (`SURNAME, FIRST NAME M.I.`) for Civil Service, PRC, and school requirements.
@@ -145,6 +169,8 @@ Test coverage includes:
 - Hardware printer calibration margin presets
 - Official passport, visa & biometric compliance database rules
 - Studio workflow layout presets & fallback configuration
+- Studio print job audit ledger & accounting CSV generator
+- Shop settings and template backup & restore validation
 
 ---
 
