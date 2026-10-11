@@ -40,6 +40,14 @@ export function ImageAdjustmentsHTML(state = {}) {
         💡 Tip: You can also click & drag directly on the photo to position!
       </div>
 
+      <!-- Quick Portrait Scale Presets -->
+      <div class="presets-row" id="framing-scale-presets" style="margin-bottom:8px; display:flex; gap:4px; flex-wrap:wrap;">
+        <button class="preset-chip ${Math.round(zoom * 100) === 100 ? 'active' : ''}" data-framing-zoom="100">100% Full</button>
+        <button class="preset-chip ${Math.round(zoom * 100) === 125 ? 'active' : ''}" data-framing-zoom="125">125% Bust</button>
+        <button class="preset-chip ${Math.round(zoom * 100) === 150 ? 'active' : ''}" data-framing-zoom="150">150% Passport</button>
+        <button class="preset-chip ${Math.round(zoom * 100) === 180 ? 'active' : ''}" data-framing-zoom="180">180% Face</button>
+      </div>
+
       <div class="adjust-controls-grid">
         <div class="adjust-slider-group">
           <div class="slider-header">
@@ -55,6 +63,11 @@ export function ImageAdjustmentsHTML(state = {}) {
             <span class="slider-val" id="val-pan-y">${panY > 0 ? `+${panY}%` : `${panY}%`}</span>
           </div>
           <input type="range" id="slider-pan-y" min="-60" max="60" value="${panY}" step="1" />
+          <div class="presets-row" id="framing-pos-presets" style="margin-top:4px; display:flex; gap:4px;">
+            <button class="preset-chip ${panY === -12 ? 'active' : ''}" data-framing-pany="-12">▲ Top (-12%)</button>
+            <button class="preset-chip ${panY === 0 ? 'active' : ''}" data-framing-pany="0">● Center</button>
+            <button class="preset-chip ${panY === 12 ? 'active' : ''}" data-framing-pany="12">▼ Low (+12%)</button>
+          </div>
         </div>
 
         <div class="adjust-slider-group">
@@ -493,6 +506,31 @@ export function initImageAdjustments(containerEl, onChange, currentState = {}) {
       notify();
     });
   }
+
+  const zoomChips = containerEl.querySelectorAll('[data-framing-zoom]');
+  zoomChips.forEach(chip => {
+    chip.addEventListener('click', () => {
+      const z = parseInt(chip.dataset.framingZoom, 10);
+      state.zoom = z / 100;
+      if (sliderZoom) sliderZoom.value = z;
+      if (valZoom) valZoom.textContent = `${z}%`;
+      zoomChips.forEach(c => c.classList.toggle('active', c === chip));
+      notify();
+    });
+  });
+
+  const panYChips = containerEl.querySelectorAll('[data-framing-pany]');
+  panYChips.forEach(chip => {
+    chip.addEventListener('click', () => {
+      const py = parseInt(chip.dataset.framingPany, 10);
+      state.panY = py;
+      if (sliderPanY) sliderPanY.value = py;
+      if (valPanY) valPanY.textContent = `${py > 0 ? '+' : ''}${py}%`;
+      panYChips.forEach(c => c.classList.toggle('active', c === chip));
+      notify();
+    });
+  });
+
   if (btnFramingReset) {
     btnFramingReset.addEventListener('click', () => {
       state.zoom = 1;
@@ -501,6 +539,8 @@ export function initImageAdjustments(containerEl, onChange, currentState = {}) {
       if (sliderZoom) { sliderZoom.value = 100; valZoom.textContent = '100%'; }
       if (sliderPanX) { sliderPanX.value = 0; valPanX.textContent = '0%'; }
       if (sliderPanY) { sliderPanY.value = 0; valPanY.textContent = '0%'; }
+      zoomChips.forEach(c => c.classList.toggle('active', c.dataset.framingZoom === '100'));
+      panYChips.forEach(c => c.classList.toggle('active', c.dataset.framingPany === '0'));
       notify();
     });
   }
