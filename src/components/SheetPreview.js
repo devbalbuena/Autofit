@@ -22,6 +22,9 @@ export function SheetPreviewHTML() {
             <span>➕</span> Add Customer Photo
           </button>
           <div class="queue-batch-menu">
+            <button class="btn-queue-batch" id="btn-batch-rename" title="Batch sequence customer names with prefix (e.g. Student #1, Employee #1)">
+              <span>🏷️</span> Sequence Names
+            </button>
             <button class="btn-queue-batch" id="btn-batch-enhance" title="Auto-enhance brightness, contrast & sharpness for all photos in queue">
               <span>✨</span> Enhance All
             </button>

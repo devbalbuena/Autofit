@@ -793,6 +793,28 @@ function wireQueueEvents() {
     btnAddMore.onclick = () => fileInput.click();
   }
 
+  const btnBatchRename = sheetWrap.querySelector('#btn-batch-rename');
+  if (btnBatchRename) {
+    btnBatchRename.onclick = () => {
+      if (state.photos.length === 0) return;
+      const pattern = prompt(
+        `Enter customer naming prefix or sequence pattern:\n(e.g., "Student #", "Employee #", "Batch-A #")`,
+        'Student #'
+      );
+      if (!pattern || !pattern.trim()) return;
+      const prefix = pattern.trim();
+      state.photos.forEach((photo, idx) => {
+        const newName = `${prefix}${idx + 1}`;
+        photo.name = newName;
+        if (photo.adjustments?.nameTag) {
+          photo.adjustments.nameTag.text = newName.toUpperCase();
+        }
+      });
+      updatePreview();
+      toast(`🏷️ Sequenced ${state.photos.length} customer names with "${prefix}"`, 'success', 2200);
+    };
+  }
+
   const btnBatchEnhance = sheetWrap.querySelector('#btn-batch-enhance');
   if (btnBatchEnhance) {
     btnBatchEnhance.onclick = () => {
