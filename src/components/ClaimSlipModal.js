@@ -20,11 +20,26 @@ export function ClaimSlipModalHTML() {
         </div>
 
         <div class="modal-body" style="padding:14px 18px; display:flex; flex-direction:column; gap:12px;">
+          <!-- Shop Branding & Pickup Note Accordion -->
+          <div style="background:var(--bg-card); border:1px solid var(--border-subtle); border-radius:6px; padding:8px 12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; cursor:pointer;" id="toggle-shop-settings">
+              <span style="font-size:11px; font-weight:700; color:var(--ink-primary); display:flex; align-items:center; gap:5px;">
+                <span>🏪</span> Shop Branding & Pickup Notes
+              </span>
+              <span id="shop-settings-arrow" style="font-size:10px; color:var(--ink-muted);">▼</span>
+            </div>
+            <div id="shop-settings-fields" style="display:none; margin-top:8px; display:flex; flex-direction:column; gap:6px;">
+              <input type="text" id="input-shop-name" placeholder="Shop Name (e.g. Apex Photo & Print)" class="input-text" style="font-size:11px; padding:4px 8px;" />
+              <input type="text" id="input-shop-contact" placeholder="Branch / Tel (e.g. Branch #2 • Tel: 555-0199)" class="input-text" style="font-size:11px; padding:4px 8px;" />
+              <input type="text" id="input-shop-note" placeholder="Pickup Note (e.g. Rush - Ready at 4 PM)" class="input-text" style="font-size:11px; padding:4px 8px;" />
+            </div>
+          </div>
+
           <!-- Claim Slip Preview Card (Thermal Receipt Style) -->
           <div id="claim-slip-ticket" style="background:#ffffff; color:#0f172a; padding:16px; border-radius:8px; font-family:'IBM Plex Mono', monospace, sans-serif; font-size:11.5px; border:1px dashed #cbd5e1; box-shadow:0 4px 12px rgba(0,0,0,0.15);">
             <div style="text-align:center; border-bottom:1px dashed #94a3b8; padding-bottom:8px; margin-bottom:10px;">
               <div id="slip-shop-name" style="font-weight:800; font-size:14px; letter-spacing:0.5px;">AUTOFIT PRINT STUDIO</div>
-              <div style="font-size:10px; color:#64748b;">PHOTO PRINT & ID EXPRESS SERVICES</div>
+              <div id="slip-shop-contact" style="font-size:10px; color:#64748b;">PHOTO PRINT & ID EXPRESS SERVICES</div>
               <div id="slip-timestamp" style="font-size:9.5px; color:#64748b; margin-top:3px;">--</div>
             </div>
 
@@ -44,7 +59,7 @@ export function ClaimSlipModalHTML() {
 
             <div style="text-align:center; margin-top:14px; border-top:1px dashed #94a3b8; padding-top:10px;">
               <div style="font-family:monospace; font-size:18px; letter-spacing:4px; font-weight:900;">||| | ||||| | ||| |||</div>
-              <div style="font-size:9px; color:#64748b; margin-top:4px;">Please present this ticket upon claiming photos</div>
+              <div id="slip-pickup-note" style="font-size:9px; color:#64748b; margin-top:4px;">Please present this ticket upon claiming photos</div>
               <div style="font-size:9px; color:#64748b;">Thank you for your business!</div>
             </div>
           </div>
@@ -75,9 +90,77 @@ export function initClaimSlipModal(containerEl, getOrderData) {
   const slipItems = modalEl?.querySelector('#slip-items-list');
   const slipTotal = modalEl?.querySelector('#slip-total-amount');
 
+  const inputShopName    = modalEl?.querySelector('#input-shop-name');
+  const inputShopContact = modalEl?.querySelector('#input-shop-contact');
+  const inputShopNote    = modalEl?.querySelector('#input-shop-note');
+  const slipShopName     = modalEl?.querySelector('#slip-shop-name');
+  const slipShopContact  = modalEl?.querySelector('#slip-shop-contact');
+  const slipPickupNote   = modalEl?.querySelector('#slip-pickup-note');
+
+  const toggleSettings   = modalEl?.querySelector('#toggle-shop-settings');
+  const settingsFields   = modalEl?.querySelector('#shop-settings-fields');
+  const settingsArrow    = modalEl?.querySelector('#shop-settings-arrow');
+
+  const STORAGE_KEY = 'autofit_shop_profile';
+
+  function loadShopProfile() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    return {
+      shopName: 'AUTOFIT PRINT STUDIO',
+      contact: 'PHOTO PRINT & ID EXPRESS SERVICES',
+      pickupNote: 'Please present this ticket upon claiming photos',
+    };
+  }
+
+  function saveShopProfile(profile) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
+    } catch (e) {}
+  }
+
+  function applyShopProfile() {
+    const p = loadShopProfile();
+    if (inputShopName) inputShopName.value = p.shopName;
+    if (inputShopContact) inputShopContact.value = p.contact;
+    if (inputShopNote) inputShopNote.value = p.pickupNote;
+
+    if (slipShopName) slipShopName.textContent = p.shopName || 'AUTOFIT PRINT STUDIO';
+    if (slipShopContact) slipShopContact.textContent = p.contact || '';
+    if (slipPickupNote) slipPickupNote.textContent = p.pickupNote || 'Please present this ticket upon claiming photos';
+  }
+
+  toggleSettings?.addEventListener('click', () => {
+    if (!settingsFields) return;
+    const isClosed = settingsFields.style.display === 'none';
+    settingsFields.style.display = isClosed ? 'flex' : 'none';
+    if (settingsArrow) settingsArrow.textContent = isClosed ? '▲' : '▼';
+  });
+
+  function handleProfileInput() {
+    const p = {
+      shopName: inputShopName?.value.trim() || 'AUTOFIT PRINT STUDIO',
+      contact: inputShopContact?.value.trim() || '',
+      pickupNote: inputShopNote?.value.trim() || 'Please present this ticket upon claiming photos',
+    };
+    if (slipShopName) slipShopName.textContent = p.shopName;
+    if (slipShopContact) slipShopContact.textContent = p.contact;
+    if (slipPickupNote) slipPickupNote.textContent = p.pickupNote;
+    saveShopProfile(p);
+  }
+
+  inputShopName?.addEventListener('input', handleProfileInput);
+  inputShopContact?.addEventListener('input', handleProfileInput);
+  inputShopNote?.addEventListener('input', handleProfileInput);
+
+  applyShopProfile();
+
   if (!modalEl) return { open: () => {}, close: () => {} };
 
   function open() {
+    applyShopProfile();
     const data = getOrderData();
     populateTicket(data);
     modalEl.style.display = 'flex';
