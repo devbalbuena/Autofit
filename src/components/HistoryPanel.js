@@ -1,13 +1,34 @@
-﻿/**
+/**
  * HistoryPanel component
  * Displays list of recently used photos with thumbnail previews, metadata, and removal controls.
  */
 import { loadHistory, removeFromHistory, clearHistory } from '../lib/history.js';
+import { getTodaySalesSummary, downloadAuditCSV, clearAuditLogs } from '../lib/audit.js';
 import { toast } from '../lib/toast.js';
 
 export function HistoryPanelHTML() {
   return `
     <div class="history-panel-container">
+      <!-- ── SECTION A: Print Sales & Daily Audit Ledger ── -->
+      <div class="history-header" style="margin-bottom:8px;">
+        <div class="panel-label" style="margin-bottom:0">📊 Daily Print Sales Ledger</div>
+        <button class="btn-text-action" id="btn-export-audit-csv" title="Download daily print sales CSV for accounting">
+          📥 Export CSV
+        </button>
+      </div>
+
+      <div id="audit-sales-summary-card" style="background:var(--bg-card); border:1px solid var(--border-medium); border-radius:6px; padding:10px 12px; margin-bottom:14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+          <span style="font-size:11px; font-weight:600; color:var(--ink-secondary);">Today's Revenue:</span>
+          <span id="audit-today-revenue" style="font-size:13px; font-weight:800; color:var(--accent-hover); font-family:var(--font-mono);">₱0.00</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; font-size:10.5px; color:var(--ink-muted);">
+          <span id="audit-today-jobs">0 Jobs Recorded</span>
+          <button class="btn-text-action" id="btn-clear-audit-logs" style="color:var(--danger); font-size:10px;" title="Reset audit log">Clear Ledger</button>
+        </div>
+      </div>
+
+      <!-- ── SECTION B: Recent Photos ── -->
       <div class="history-header">
         <div class="panel-label" style="margin-bottom:0">Recent Photos</div>
         <button class="btn-history-clear" id="btn-history-clear" title="Clear all history">Clear All</button>
@@ -25,8 +46,40 @@ export function HistoryPanelHTML() {
 export function initHistoryPanel(containerEl, onSelectPhoto) {
   const listEl = containerEl.querySelector('#history-list');
   const clearBtn = containerEl.querySelector('#btn-history-clear');
+  const exportCsvBtn   = containerEl.querySelector('#btn-export-audit-csv');
+  const clearAuditBtn  = containerEl.querySelector('#btn-clear-audit-logs');
+  const todayRevenueEl = containerEl.querySelector('#audit-today-revenue');
+  const todayJobsEl    = containerEl.querySelector('#audit-today-jobs');
+
+  function renderAuditSummary() {
+    const summary = getTodaySalesSummary();
+    if (todayRevenueEl) {
+      todayRevenueEl.textContent = `${summary.currency}${summary.totalRevenue.toFixed(2)}`;
+    }
+    if (todayJobsEl) {
+      todayJobsEl.textContent = `${summary.totalJobs} Jobs (${summary.totalPhotos} Photos)`;
+    }
+  }
+
+  if (exportCsvBtn) {
+    exportCsvBtn.addEventListener('click', () => {
+      downloadAuditCSV();
+      toast('Exported daily sales CSV', 'success', 2000);
+    });
+  }
+
+  if (clearAuditBtn) {
+    clearAuditBtn.addEventListener('click', () => {
+      if (confirm('Reset and clear the print audit sales ledger?')) {
+        clearAuditLogs();
+        renderAuditSummary();
+        toast('Audit ledger cleared', 'info', 2000);
+      }
+    });
+  }
 
   function render() {
+    renderAuditSummary();
     const items = loadHistory();
 
     if (clearBtn) {

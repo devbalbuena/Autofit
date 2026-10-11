@@ -31,6 +31,7 @@ import { CalibrationModalHTML, initCalibrationModal } from './components/Calibra
 import { executePrint, initPrintShortcut } from './lib/printEngine.js';
 import { exportHighResPNG, exportHighResPDF } from './lib/exporter.js';
 import { getStudioTemplates, saveStudioTemplate, deleteStudioTemplate } from './lib/templates.js';
+import { logPrintJob } from './lib/audit.js';
 
 // Helper to render sheet paper <optgroup> dropdown options
 function renderSheetOptionsHTML(selectedId) {
@@ -1214,6 +1215,36 @@ function handlePrint() {
     watermark: state.watermark,
     showFooterInfo: state.showFooterInfo,
   });
+
+  recordAuditEntry('Print', sheetObj, tiling);
+}
+
+function recordAuditEntry(jobType, sheetObj, tiling) {
+  try {
+    let pricing = { currency: '₱', pricePerId: 30, paperCost: 5 };
+    try {
+      pricing = JSON.parse(localStorage.getItem('autofit_pricing_config') || '{}');
+    } catch (e) {}
+
+    const pricePerId = parseFloat(pricing.pricePerId || 30);
+    const paperCost = parseFloat(pricing.paperCost || 5);
+    const totalPhotosCount = tiling?.total || state.photos.length;
+    const gross = totalPhotosCount * pricePerId;
+    const net = Math.max(0, gross - paperCost);
+
+    logPrintJob({
+      jobType,
+      paperSize: `${sheetObj.name || 'Sheet'} (${sheetObj.w}×${sheetObj.h}")`,
+      customerCount: state.photos.length,
+      totalPhotos: totalPhotosCount,
+      grossRevenue: gross,
+      netProfit: net,
+      currency: pricing.currency || '₱'
+    });
+    historyPanel?.refresh();
+  } catch (err) {
+    console.warn('Failed to record audit entry:', err);
+  }
 }
 
 function handleExportPNG() {
@@ -1236,6 +1267,8 @@ function handleExportPNG() {
     watermark: state.watermark,
     showFooterInfo: state.showFooterInfo,
   });
+
+  recordAuditEntry('PNG Export', sheetObj, tiling);
 }
 
 function handleExportPDF() {
@@ -1258,6 +1291,8 @@ function handleExportPDF() {
     watermark: state.watermark,
     showFooterInfo: state.showFooterInfo,
   });
+
+  recordAuditEntry('PDF Export', sheetObj, tiling);
 }
 
 // ─── Pro Dock Navigation Wiring ───────────────────────────────────────────────
