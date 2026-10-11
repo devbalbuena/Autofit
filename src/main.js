@@ -16,7 +16,7 @@ import {
 } from './lib/sizes.js';
 import { calcTiling, calcComboTiling, calcMultiCustomerTiling, calculatePaperEfficiency } from './lib/tiler.js';
 import { saveToHistory, generateThumbnail } from './lib/history.js';
-import { extractImageFromClipboard, fileToDataUrl, safeFileName, getImageDimensions } from './lib/clipboard.js';
+import { extractImageFromClipboard, fileToDataUrl, safeFileName, getImageDimensions, optimizePreviewImage } from './lib/clipboard.js';
 import { toast } from './lib/toast.js';
 import { DropZoneHTML, initDropZone, initWindowDrop } from './components/DropZone.js';
 import { SizeSelectorHTML, initSizeSelector } from './components/SizeSelector.js';
@@ -1084,15 +1084,17 @@ async function loadFiles(fileList) {
 
   for (const file of imageFiles) {
     try {
-      const dataUrl    = await fileToDataUrl(file);
+      const rawDataUrl = await fileToDataUrl(file);
       const name       = safeFileName(file);
-      const dimensions = await getImageDimensions(dataUrl);
-      const thumbUrl   = await generateThumbnail(dataUrl, 120);
+      const dimensions = await getImageDimensions(rawDataUrl);
+      const previewUrl = await optimizePreviewImage(rawDataUrl, 1800);
+      const thumbUrl   = await generateThumbnail(previewUrl, 120);
 
       const defaultCustSize = state.sizeId.startsWith('combo') ? '2x2' : state.sizeId;
       const newPhoto = {
         id: `${Date.now()}_${Math.random().toString(36).substr(2, 5)}`,
-        dataUrl,
+        dataUrl: previewUrl,
+        sourceDataUrl: rawDataUrl,
         thumbUrl,
         name,
         dimensions,

@@ -1,4 +1,4 @@
-﻿/**
+/**
  * clipboard.js — image extraction and metadata helpers
  */
 
@@ -59,10 +59,41 @@ export function getImageDimensions(dataUrl) {
 /**
  * Format bytes to readable size
  */
-export function formatBytes(bytes) {
-  if (!bytes || bytes === 0) return '';
-  const k = 1024;
-  const sizes = ['B', 'KB', 'MB', 'GB'];
-  const i = Math.floor(Math.log(bytes) / Math.log(k));
-  return `${parseFloat((bytes / Math.pow(k, i)).toFixed(1))} ${sizes[i]}`;
+/**
+ * Downscale ultra high-resolution image for memory-efficient canvas preview
+ * (throttles RAM/GPU buffers for 48MP+ DSLR photos while preserving 300 DPI source for print)
+ */
+export function optimizePreviewImage(dataUrl, maxDimension = 1800) {
+  if (typeof document === 'undefined' || typeof Image === 'undefined') {
+    return Promise.resolve(dataUrl);
+  }
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      const { naturalWidth: w, naturalHeight: h } = img;
+      if (w <= maxDimension && h <= maxDimension) {
+        resolve(dataUrl);
+        return;
+      }
+      const scale = Math.min(maxDimension / w, maxDimension / h);
+      const targetW = Math.round(w * scale);
+      const targetH = Math.round(h * scale);
+
+      const canvas = document.createElement('canvas');
+      canvas.width = targetW;
+      canvas.height = targetH;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        resolve(dataUrl);
+        return;
+      }
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(img, 0, 0, targetW, targetH);
+      resolve(canvas.toDataURL('image/jpeg', 0.92));
+    };
+    img.onerror = () => resolve(dataUrl);
+    img.src = dataUrl;
+  });
 }
+
