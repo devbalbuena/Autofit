@@ -99,7 +99,12 @@ export function PrintSettingsHTML({
  
        <!-- Printer Hardware Margin Calibration Presets -->
        <div class="panel-section">
-         <div class="panel-label">Printer Hardware Calibration</div>
+         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+           <div class="panel-label" style="margin-bottom:0">Printer Hardware Calibration</div>
+           <button class="btn-text-action" id="btn-open-calibration" title="Print alignment test pattern and nozzle check sheet">
+             🎯 Test Sheet
+           </button>
+         </div>
          <select class="sheet-select" id="printer-profile-select" title="Auto-calibrate margins for specific physical printers">
            <option value="">⚙️ Select Printer Profile...</option>
            ${PRINTER_PROFILES.map(p => `

@@ -27,6 +27,7 @@ import { HistoryPanelHTML, initHistoryPanel } from './components/HistoryPanel.js
 import { ShortcutsModalHTML, initShortcutsModal } from './components/ShortcutsModal.js';
 import { ComplianceModalHTML, initComplianceModal } from './components/ComplianceModal.js';
 import { ClaimSlipModalHTML, initClaimSlipModal } from './components/ClaimSlipModal.js';
+import { CalibrationModalHTML, initCalibrationModal } from './components/CalibrationModal.js';
 import { executePrint, initPrintShortcut } from './lib/printEngine.js';
 import { exportHighResPNG, exportHighResPDF } from './lib/exporter.js';
 import { getStudioTemplates, saveStudioTemplate, deleteStudioTemplate } from './lib/templates.js';
@@ -135,6 +136,14 @@ document.getElementById('app').innerHTML = `
     </nav>
 
     <div class="dock-spacer"></div>
+
+    <button class="dock-btn" id="dock-btn-calibration" title="Printer Alignment & Nozzle Test Sheet">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8">
+        <circle cx="10" cy="10" r="7"/>
+        <circle cx="10" cy="10" r="3"/>
+        <path d="M10 1v4M10 15v4M1 10h4M15 10h4"/>
+      </svg>
+    </button>
 
     <button class="dock-btn" id="dock-btn-compliance" title="Official ID, Passport & Visa Standards Guide">
       <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -378,6 +387,7 @@ document.getElementById('app').innerHTML = `
   ${ShortcutsModalHTML()}
   ${ComplianceModalHTML()}
   ${ClaimSlipModalHTML()}
+  ${CalibrationModalHTML()}
   <div class="print-frame" id="print-frame"></div>
 `;
 
@@ -417,6 +427,7 @@ const dockNavIdStudio    = document.getElementById('dock-nav-idstudio');
 const dockNavCustomSizer = document.getElementById('dock-nav-customsizer');
 const dockBtnShortcuts   = document.getElementById('dock-btn-shortcuts');
 const dockBtnCompliance  = document.getElementById('dock-btn-compliance');
+const dockBtnCalibration = document.getElementById('dock-btn-calibration');
 
 // Floating Canvas Zoom & Zen Controls
 const btnZoomIn   = document.getElementById('btn-zoom-in');
@@ -1016,6 +1027,16 @@ const claimSlipModal = initClaimSlipModal(document.body, () => {
 
 if (btnClaimSlip) {
   btnClaimSlip.addEventListener('click', () => claimSlipModal.open());
+}
+
+// ─── Printer Alignment & Diagnostic Calibration Modal ─────────────────────────
+const calibrationModal = initCalibrationModal(document.body, () => getSheetObject());
+if (dockBtnCalibration) {
+  dockBtnCalibration.addEventListener('click', () => calibrationModal.open());
+}
+const btnOpenCalibration = document.getElementById('btn-open-calibration');
+if (btnOpenCalibration) {
+  btnOpenCalibration.addEventListener('click', () => calibrationModal.open());
 }
 
 // ─── History Panel Initialization ─────────────────────────────────────────────
