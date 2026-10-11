@@ -5,6 +5,8 @@
  * photo gaps & presets, and multi-photo distribution.
  */
 import { formatDimension, PRINTER_PROFILES } from '../lib/sizes.js';
+import { downloadShopBackupFile, restoreShopBackupData } from '../lib/backup.js';
+import { toast } from '../lib/toast.js';
 
 export function PrintSettingsHTML({
   orientation = 'portrait', // 'portrait' | 'landscape'
@@ -217,6 +219,23 @@ export function PrintSettingsHTML({
               <input type="number" id="input-price-per-id" min="0" step="5" value="30.00" style="padding:4px 6px; font-size:11px; background:var(--bg-canvas); border:1px solid var(--border-color); border-radius:4px; color:var(--text-main); width:100%; box-sizing:border-box;" />
             </label>
           </div>
+        </div>
+      </div>
+
+      <!-- Studio Backup & Data Migration -->
+      <div class="panel-section" id="section-studio-backup">
+        <div class="panel-label">Shop Backup & Migration</div>
+        <div style="font-size:10.5px; color:var(--ink-secondary); margin-bottom:8px; line-height:1.4;">
+          Export or restore all custom paper sizes, custom ID dimensions, pricing, and templates across studio PCs.
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button class="btn secondary" id="btn-backup-export" style="flex:1; padding:6px 10px; font-size:11px;" title="Save studio settings to portable JSON backup">
+            📤 Backup JSON
+          </button>
+          <label class="btn ghost" id="lbl-backup-import" style="flex:1; padding:6px 10px; font-size:11px; text-align:center; cursor:pointer;" title="Restore settings from JSON file">
+            📥 Restore
+            <input type="file" id="input-backup-import" accept=".json,application/json" style="display:none;" />
+          </label>
         </div>
       </div>
     </div>
@@ -458,9 +477,40 @@ export function initPrintSettings(containerEl, onChange, currentState = {}) {
 
   if (selectCurrency) selectCurrency.addEventListener('change', recalculateEconomics);
   if (inputPaperCost) inputPaperCost.addEventListener('input', recalculateEconomics);
-  if (inputPricePerId) inputPricePerId.addEventListener('input', recalculateEconomics);
-
   recalculateEconomics();
+
+  const btnBackupExport = containerEl.querySelector('#btn-backup-export');
+  const inputBackupImport = containerEl.querySelector('#input-backup-import');
+
+  if (btnBackupExport) {
+    btnBackupExport.addEventListener('click', () => {
+      downloadShopBackupFile();
+      toast('Exported shop backup JSON file', 'success', 2500);
+    });
+  }
+
+  if (inputBackupImport) {
+    inputBackupImport.addEventListener('change', () => {
+      const file = inputBackupImport.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const res = restoreShopBackupData(e.target?.result);
+          if (res.success) {
+            toast('Backup restored! Reloading studio...', 'success', 2000);
+            setTimeout(() => {
+              window.location.reload();
+            }, 1200);
+          }
+        } catch (err) {
+          alert(`Backup Restore Error: ${err.message}`);
+        }
+      };
+      reader.readAsText(file);
+      inputBackupImport.value = '';
+    });
+  }
 
   return {
     updatePhotoCount: (count) => {
