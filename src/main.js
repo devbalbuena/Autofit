@@ -1052,7 +1052,7 @@ const claimSlipModal = initClaimSlipModal(document.body, () => {
       sizeLabel: getSizeById(p.sizeId || '2x2')?.name || p.sizeId,
     })),
     currency: pricing.currency || '₱',
-    pricePerId: pricing.pricePerId || 30,
+    pricePerId: Number.isFinite(parseFloat(pricing.pricePerId)) ? parseFloat(pricing.pricePerId) : 30,
   };
 });
 

@@ -505,7 +505,7 @@ export function initPrintSettings(containerEl, onChange, currentState = {}) {
             }, 1200);
           }
         } catch (err) {
-          alert(`Backup Restore Error: ${err.message}`);
+          toast(`Backup Restore Error: ${err.message}`, 'error', 4000);
         }
       };
       reader.readAsText(file);

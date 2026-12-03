@@ -4,6 +4,7 @@
  * with customer details, ID packages ordered, total pricing, and claim code.
  */
 import { escapeHtml } from '../lib/escapeHtml.js';
+import { toast } from '../lib/toast.js';
 
 export function ClaimSlipModalHTML() {
   return `
@@ -183,7 +184,8 @@ export function initClaimSlipModal(containerEl, getOrderData) {
     if (slipOrder) slipOrder.textContent = orderId;
 
     const currency = data.currency || '₱';
-    const pricePerId = data.pricePerId || 30;
+    const parsedPrice = parseFloat(data.pricePerId);
+    const pricePerId = Number.isFinite(parsedPrice) ? parsedPrice : 30;
 
     if (slipItems) {
       if (!data.photos || data.photos.length === 0) {
@@ -251,8 +253,14 @@ export function initClaimSlipModal(containerEl, getOrderData) {
       const order = slipOrder?.textContent || '';
       const total = slipTotal?.textContent || '';
       const summary = `AutoFit Order #${order} | Total: ${total} | Generated: ${new Date().toLocaleDateString()}`;
+      if (!navigator.clipboard?.writeText) {
+        toast('Clipboard access unavailable in this context', 'error');
+        return;
+      }
       navigator.clipboard.writeText(summary).then(() => {
-        alert('Order details copied to clipboard!');
+        toast('Order details copied to clipboard!', 'success', 2000);
+      }).catch(() => {
+        toast('Could not copy to clipboard — permission denied', 'error');
       });
     });
   }

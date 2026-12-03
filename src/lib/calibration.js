@@ -3,6 +3,7 @@
  * Generates millimeter-accurate test sheets with 1:1 physical rulers, margin bleed lines,
  * scale verification squares, and CMYK/RGB nozzle test patterns.
  */
+import { toast } from './toast.js';
 
 export function generateCalibrationSVG(sheetWidthInches, sheetHeightInches) {
   const w = parseFloat(sheetWidthInches) || 8.5;
@@ -134,7 +135,7 @@ export function printCalibrationSheet(sheetWidthInches, sheetHeightInches) {
 
   const printWindow = window.open('', '_blank', 'width=900,height=800');
   if (!printWindow) {
-    alert('Please allow popups to open the print calibration sheet.');
+    toast('Please allow popups to open the print calibration sheet', 'error');
     return;
   }
 
