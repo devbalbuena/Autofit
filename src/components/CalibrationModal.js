@@ -94,5 +94,5 @@ export function initCalibrationModal(containerEl, getSheetCallback) {
     printCalibrationSheet(sheet.w, sheet.h);
   });
 
-  return { open, close };
+  return { open, close, isOpen: () => Boolean(modalEl && modalEl.style.display !== 'none') };
 }

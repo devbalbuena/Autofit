@@ -104,7 +104,7 @@ export function initComplianceModal(containerEl, onApply) {
   const filterChips = modalEl?.querySelectorAll('[data-comp-cat]');
   const cardsContainer = modalEl?.querySelector('#compliance-cards-container');
 
-  if (!modalEl) return { open: () => {}, close: () => {} };
+  if (!modalEl) return { open: () => {}, close: () => {}, isOpen: () => false };
 
   function open() {
     modalEl.style.display = 'flex';
@@ -174,5 +174,5 @@ export function initComplianceModal(containerEl, onApply) {
 
   wireApplyButtons();
 
-  return { open, close };
+  return { open, close, isOpen: () => modalEl.style.display !== 'none' };
 }

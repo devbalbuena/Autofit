@@ -1352,6 +1352,17 @@ fileInput.addEventListener('change', () => {
 
 // Global Keyboard Shortcuts
 document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    const openModals = [shortcutsModal, complianceModal, claimSlipModal, calibrationModal].filter(m => m?.isOpen?.());
+    if (openModals.length > 0) {
+      openModals.forEach(m => m.close());
+      return;
+    }
+    if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
+    if (state.photos.length > 0) clearPhotos();
+    return;
+  }
+
   if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
 
   // Zen Mode toggle with \ or F
@@ -1378,12 +1389,6 @@ document.addEventListener('keydown', (e) => {
   if ((e.ctrlKey || e.metaKey) && (e.key === 'o' || e.key === 'O')) {
     e.preventDefault();
     fileInput.click();
-    return;
-  }
-
-  if (e.key === 'Escape') {
-    shortcutsModal.close();
-    if (state.photos.length > 0) clearPhotos();
     return;
   }
 

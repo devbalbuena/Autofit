@@ -80,5 +80,10 @@ export function initShortcutsModal(containerEl) {
     });
   }
 
-  return { open, close, toggle: () => modalEl.style.display === 'none' ? open() : close() };
+  return {
+    open,
+    close,
+    isOpen: () => Boolean(modalEl && modalEl.style.display !== 'none'),
+    toggle: () => modalEl.style.display === 'none' ? open() : close(),
+  };
 }

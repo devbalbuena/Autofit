@@ -158,7 +158,7 @@ export function initClaimSlipModal(containerEl, getOrderData) {
 
   applyShopProfile();
 
-  if (!modalEl) return { open: () => {}, close: () => {} };
+  if (!modalEl) return { open: () => {}, close: () => {}, isOpen: () => false };
 
   function open() {
     applyShopProfile();
@@ -257,5 +257,5 @@ export function initClaimSlipModal(containerEl, getOrderData) {
     });
   }
 
-  return { open, close };
+  return { open, close, isOpen: () => modalEl.style.display !== 'none' };
 }
