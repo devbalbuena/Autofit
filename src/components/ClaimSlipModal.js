@@ -28,7 +28,7 @@ export function ClaimSlipModalHTML() {
               </span>
               <span id="shop-settings-arrow" style="font-size:10px; color:var(--ink-muted);">▼</span>
             </div>
-            <div id="shop-settings-fields" style="display:none; margin-top:8px; display:flex; flex-direction:column; gap:6px;">
+            <div id="shop-settings-fields" style="display:none; margin-top:8px; flex-direction:column; gap:6px;">
               <input type="text" id="input-shop-name" placeholder="Shop Name (e.g. Apex Photo & Print)" class="input-text" style="font-size:11px; padding:4px 8px;" />
               <input type="text" id="input-shop-contact" placeholder="Branch / Tel (e.g. Branch #2 • Tel: 555-0199)" class="input-text" style="font-size:11px; padding:4px 8px;" />
               <input type="text" id="input-shop-note" placeholder="Pickup Note (e.g. Rush - Ready at 4 PM)" class="input-text" style="font-size:11px; padding:4px 8px;" />

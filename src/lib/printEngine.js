@@ -224,7 +224,8 @@ export function executePrint({
     return false;
   }
 
-  updatePrintPageCSS(sheetObj, 'portrait');
+  const printOrientation = sheetObj.w > sheetObj.h ? 'landscape' : 'portrait';
+  updatePrintPageCSS(sheetObj, printOrientation);
 
   printFrameEl.innerHTML = buildPrintHTML({
     sheetObj,
