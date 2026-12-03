@@ -1256,14 +1256,14 @@ function recordAuditEntry(jobType, sheetObj, tiling) {
   }
 }
 
-function handleExportPNG() {
+async function handleExportPNG() {
   if (state.photos.length === 0) return;
 
   const sizeObj  = getSizeById(state.sizeId);
   const sheetObj = getSheetObject();
   const tiling   = getTiling();
 
-  exportHighResPNG({
+  const ok = await exportHighResPNG({
     sheetObj,
     sizeObj,
     tilingResult: tiling,
@@ -1277,17 +1277,17 @@ function handleExportPNG() {
     showFooterInfo: state.showFooterInfo,
   });
 
-  recordAuditEntry('PNG Export', sheetObj, tiling);
+  if (ok) recordAuditEntry('PNG Export', sheetObj, tiling);
 }
 
-function handleExportPDF() {
+async function handleExportPDF() {
   if (state.photos.length === 0) return;
 
   const sizeObj  = getSizeById(state.sizeId);
   const sheetObj = getSheetObject();
   const tiling   = getTiling();
 
-  exportHighResPDF({
+  const ok = await exportHighResPDF({
     sheetObj,
     sizeObj,
     tilingResult: tiling,
@@ -1301,7 +1301,7 @@ function handleExportPDF() {
     showFooterInfo: state.showFooterInfo,
   });
 
-  recordAuditEntry('PDF Export', sheetObj, tiling);
+  if (ok) recordAuditEntry('PDF Export', sheetObj, tiling);
 }
 
 // ─── Pro Dock Navigation Wiring ───────────────────────────────────────────────

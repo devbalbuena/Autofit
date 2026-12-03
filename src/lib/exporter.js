@@ -105,7 +105,7 @@ async function renderSheetToCanvas({
  * Helper to process photo transforms, filters, and background tint onto offscreen canvas
  */
 async function processPhotoCanvas(photo) {
-  const img = await loadImageAsync(photo.dataUrl);
+  const img = await loadImageAsync(photo.sourceDataUrl || photo.dataUrl);
   const adj = photo.adjustments || {};
 
   const pCanvas = document.createElement('canvas');
@@ -299,7 +299,7 @@ function drawCellOnCanvas({
 export async function exportHighResPNG(params) {
   if (!params.photos || params.photos.length === 0) {
     toast('Please load a photo first before exporting', 'error');
-    return;
+    return false;
   }
 
   toast('Rendering 300 DPI high-resolution sheet...', 'info', 2000);
@@ -318,9 +318,11 @@ export async function exportHighResPNG(params) {
     URL.revokeObjectURL(url);
 
     toast(`Downloaded: ${filename}`, 'success', 3500);
+    return true;
   } catch (err) {
     console.error('Export PNG error:', err);
     toast('Export failed: ' + err.message, 'error');
+    return false;
   }
 }
 
@@ -330,7 +332,7 @@ export async function exportHighResPNG(params) {
 export async function exportHighResPDF(params) {
   if (!params.photos || params.photos.length === 0) {
     toast('Please load a photo first before exporting', 'error');
-    return;
+    return false;
   }
 
   toast('Generating 300 DPI print-ready PDF...', 'info', 2500);
@@ -350,9 +352,11 @@ export async function exportHighResPDF(params) {
     doc.save(filename);
 
     toast(`Saved PDF: ${filename}`, 'success', 3500);
+    return true;
   } catch (err) {
     console.error('Export PDF error:', err);
     toast('PDF export failed: ' + err.message, 'error');
+    return false;
   }
 }
 
