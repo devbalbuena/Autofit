@@ -5,6 +5,7 @@
  */
 import { fitScale } from '../lib/tiler.js';
 import { escapeHtml } from '../lib/escapeHtml.js';
+import { getBgStyle } from '../lib/photoColors.js';
 import { getCSSFilterString, getCSSTransformString } from './ImageAdjustments.js';
 
 export function SheetPreviewHTML() {
@@ -105,19 +106,6 @@ function renderNameTagHTML(nameTag) {
       ${nameTag.sub ? `<div class="nametag-sub">${escapeHtml(nameTag.sub)}</div>` : ''}
     </div>
   `;
-}
-
-/**
- * Get Background Color style for cell
- */
-function getBgStyle(bgPreset) {
-  switch (bgPreset) {
-    case 'white': return 'background-color: #ffffff;';
-    case 'blue':  return 'background-color: #1d4ed8;';
-    case 'red':   return 'background-color: #dc2626;';
-    case 'gray':  return 'background-color: #e2e8f0;';
-    default:      return 'background-color: #ffffff;';
-  }
 }
 
 export const CUSTOMER_PRINT_SIZES = [

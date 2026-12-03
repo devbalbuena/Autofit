@@ -3,6 +3,7 @@
  * Renders exact layout, crop marks, Name Tags, and transforms to a high-resolution canvas.
  */
 import { toast } from './toast.js';
+import { getBgColorHex } from './photoColors.js';
 import { getCSSFilterString } from '../components/ImageAdjustments.js';
 
 const PRINT_DPI = 300; // Standard 300 DPI print quality
@@ -142,16 +143,6 @@ async function processPhotoCanvas(photo) {
   pCtx.restore();
 
   return pCanvas;
-}
-
-function getBgColorHex(preset) {
-  switch (preset) {
-    case 'white': return '#ffffff';
-    case 'blue':  return '#1d4ed8';
-    case 'red':   return '#dc2626';
-    case 'gray':  return '#e2e8f0';
-    default:      return '#ffffff';
-  }
 }
 
 /**

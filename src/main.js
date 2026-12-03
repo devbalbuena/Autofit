@@ -1202,27 +1202,40 @@ function clearPhotos() {
 }
 
 // ─── Print & Export Handlers ──────────────────────────────────────────────────
-function handlePrint() {
-  if (state.photos.length === 0) return;
-
+function getRenderPayload() {
   const sizeObj  = getSizeById(state.sizeId);
   const sheetObj = getSheetObject();
   const tiling   = getTiling();
+
+  return {
+    sizeObj,
+    sheetObj,
+    tiling,
+    sharedOptions: {
+      sheetObj,
+      photos: state.photos,
+      activePhotoIndex: state.activePhotoIndex,
+      fitMode: state.fitMode,
+      guideType: state.guideType,
+      guideColor: state.guideColor,
+      distributeMode: state.distributeMode,
+      watermark: state.watermark,
+      showFooterInfo: state.showFooterInfo,
+    },
+  };
+}
+
+function handlePrint() {
+  if (state.photos.length === 0) return;
+
+  const { sheetObj, tiling, sharedOptions } = getRenderPayload();
 
   toast('Opening print dialog — remember to set Margins: None & Scale: 100%', 'info', 4000);
 
   executePrint({
     printFrameEl: printFrame,
-    sheetObj,
     tiling,
-    photos: state.photos,
-    activePhotoIndex: state.activePhotoIndex,
-    fitMode: state.fitMode,
-    guideType: state.guideType,
-    guideColor: state.guideColor,
-    distributeMode: state.distributeMode,
-    watermark: state.watermark,
-    showFooterInfo: state.showFooterInfo,
+    ...sharedOptions,
   });
 
   recordAuditEntry('Print', sheetObj, tiling);
@@ -1261,22 +1274,12 @@ function recordAuditEntry(jobType, sheetObj, tiling) {
 async function handleExportPNG() {
   if (state.photos.length === 0) return;
 
-  const sizeObj  = getSizeById(state.sizeId);
-  const sheetObj = getSheetObject();
-  const tiling   = getTiling();
+  const { sizeObj, sheetObj, tiling, sharedOptions } = getRenderPayload();
 
   const ok = await exportHighResPNG({
-    sheetObj,
     sizeObj,
     tilingResult: tiling,
-    photos: state.photos,
-    activePhotoIndex: state.activePhotoIndex,
-    fitMode: state.fitMode,
-    guideType: state.guideType,
-    guideColor: state.guideColor,
-    distributeMode: state.distributeMode,
-    watermark: state.watermark,
-    showFooterInfo: state.showFooterInfo,
+    ...sharedOptions,
   });
 
   if (ok) recordAuditEntry('PNG Export', sheetObj, tiling);
@@ -1285,22 +1288,12 @@ async function handleExportPNG() {
 async function handleExportPDF() {
   if (state.photos.length === 0) return;
 
-  const sizeObj  = getSizeById(state.sizeId);
-  const sheetObj = getSheetObject();
-  const tiling   = getTiling();
+  const { sizeObj, sheetObj, tiling, sharedOptions } = getRenderPayload();
 
   const ok = await exportHighResPDF({
-    sheetObj,
     sizeObj,
     tilingResult: tiling,
-    photos: state.photos,
-    activePhotoIndex: state.activePhotoIndex,
-    fitMode: state.fitMode,
-    guideType: state.guideType,
-    guideColor: state.guideColor,
-    distributeMode: state.distributeMode,
-    watermark: state.watermark,
-    showFooterInfo: state.showFooterInfo,
+    ...sharedOptions,
   });
 
   if (ok) recordAuditEntry('PDF Export', sheetObj, tiling);

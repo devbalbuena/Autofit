@@ -5,6 +5,7 @@
  */
 import { toast } from './toast.js';
 import { escapeHtml } from './escapeHtml.js';
+import { getBgStyle } from './photoColors.js';
 import { getCSSFilterString, getCSSTransformString } from '../components/ImageAdjustments.js';
 
 let styleEl = null;
@@ -109,16 +110,6 @@ function renderPrintNameTag(nameTag) {
       ${nameTag.sub ? `<div style="font-size: 5.5pt; opacity: 0.85; line-height: 1;">${escapeHtml(nameTag.sub)}</div>` : ''}
     </div>
   `;
-}
-
-function getBgStyle(bgPreset) {
-  switch (bgPreset) {
-    case 'white': return 'background-color: #ffffff;';
-    case 'blue':  return 'background-color: #1d4ed8;';
-    case 'red':   return 'background-color: #dc2626;';
-    case 'gray':  return 'background-color: #e2e8f0;';
-    default:      return 'background-color: #ffffff;';
-  }
 }
 
 /**
