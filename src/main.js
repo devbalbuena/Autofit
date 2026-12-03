@@ -1113,7 +1113,7 @@ async function loadFiles(fileList) {
       saveToHistory({
         id: newPhoto.id,
         name,
-        dataUrl,
+        dataUrl: previewUrl,
         thumbUrl,
         sizeId: state.sizeId,
         sheetId: state.sheetId,
@@ -1132,6 +1132,7 @@ async function loadFiles(fileList) {
   btnPrint.disabled = false;
   btnExportPng.disabled = false;
   btnExportPdf.disabled = false;
+  if (btnClaimSlip) btnClaimSlip.disabled = false;
   btnClear.disabled = false;
 
   printSettingsController.updatePhotoCount(state.photos.length);
