@@ -5,26 +5,29 @@ import { SCREEN_DPI } from './sizes.js';
  * Supports standard single size grids, custom margins/gaps, and multi-size ID combo packages.
  */
 export function calcTiling(printW, printH, sheetW, sheetH, count = null, options = {}) {
+  const safeW  = Math.max(0.01, printW || 0);
+  const safeH  = Math.max(0.01, printH || 0);
   const margin = options.margin !== undefined ? Math.max(0, options.margin) : 0.2;
   const gap    = options.gap !== undefined ? Math.max(0, options.gap) : 0.05;
 
   const usableW = Math.max(sheetW - margin * 2, 0.1);
   const usableH = Math.max(sheetH - margin * 2, 0.1);
+  const EPS = 1e-6;
 
   // Layout A: Normal orientation
-  const colsA = Math.max(1, Math.floor((usableW + gap) / (printW + gap)));
-  const rowsA = Math.max(1, Math.floor((usableH + gap) / (printH + gap)));
+  const colsA = Math.max(1, Math.floor((usableW + gap + EPS) / (safeW + gap)));
+  const rowsA = Math.max(1, Math.floor((usableH + gap + EPS) / (safeH + gap)));
   const fitA = colsA * rowsA;
 
   // Layout B: Rotated 90 deg
-  const colsB = Math.max(1, Math.floor((usableW + gap) / (printH + gap)));
-  const rowsB = Math.max(1, Math.floor((usableH + gap) / (printW + gap)));
+  const colsB = Math.max(1, Math.floor((usableW + gap + EPS) / (safeH + gap)));
+  const rowsB = Math.max(1, Math.floor((usableH + gap + EPS) / (safeW + gap)));
   const fitB = colsB * rowsB;
 
-  const shouldRotate = options.rotate !== undefined ? options.rotate : (fitB > fitA && printW !== printH);
+  const shouldRotate = options.rotate !== undefined ? options.rotate : (fitB > fitA && safeW !== safeH);
 
-  const cellW = shouldRotate ? printH : printW;
-  const cellH = shouldRotate ? printW : printH;
+  const cellW = shouldRotate ? safeH : safeW;
+  const cellH = shouldRotate ? safeW : safeH;
   const cols = shouldRotate ? colsB : colsA;
   const rows = shouldRotate ? rowsB : rowsA;
   const maxFit = cols * rows;
@@ -69,7 +72,7 @@ export function calcTiling(printW, printH, sheetW, sheetH, count = null, options
     });
   }
 
-  const coveragePercent = Math.round(((total * printW * printH) / (sheetW * sheetH)) * 100);
+  const coveragePercent = Math.round(((total * safeW * safeH) / (sheetW * sheetH)) * 100);
 
   // Active filled bounds
   const filledRows = Math.ceil(total / cols);
@@ -119,7 +122,9 @@ export function calcComboTiling(comboItems, sheetW, sheetH, options = {}) {
 
   // Lay out each group of sizes in horizontal rows
   for (const group of comboItems) {
-    const cols = Math.max(1, Math.floor((usableW + gap) / (group.w + gap)));
+    const gw = Math.max(0.01, group.w || 0);
+    const gh = Math.max(0.01, group.h || 0);
+    const cols = Math.max(1, Math.floor((usableW + gap + 1e-6) / (gw + gap)));
     const rows = Math.ceil(group.count / cols);
 
     for (let i = 0; i < group.count; i++) {
@@ -227,7 +232,7 @@ export function calcMultiCustomerTiling(customers = [], sheetW, sheetH, options 
   // Lay out each size group
   for (const group of sizeGroups.values()) {
     const { w, h, members } = group;
-    const cols = Math.max(1, Math.floor((usableW + gap) / (w + gap)));
+    const cols = Math.max(1, Math.floor((usableW + gap + 1e-6) / (Math.max(0.01, w) + gap)));
     let slotIdx = 0;
 
     for (const member of members) {
