@@ -4,6 +4,7 @@
  * passport oval guidelines, multi-photo queue, and floating canvas zoom controls.
  */
 import { fitScale } from '../lib/tiler.js';
+import { escapeHtml } from '../lib/escapeHtml.js';
 import { getCSSFilterString, getCSSTransformString } from './ImageAdjustments.js';
 
 export function SheetPreviewHTML() {
@@ -100,8 +101,8 @@ function renderNameTagHTML(nameTag) {
   if (!nameTag || !nameTag.enabled || !nameTag.text) return '';
   return `
     <div class="cell-nametag-banner">
-      <div class="nametag-main">${nameTag.text}</div>
-      ${nameTag.sub ? `<div class="nametag-sub">${nameTag.sub}</div>` : ''}
+      <div class="nametag-main">${escapeHtml(nameTag.text)}</div>
+      ${nameTag.sub ? `<div class="nametag-sub">${escapeHtml(nameTag.sub)}</div>` : ''}
     </div>
   `;
 }
@@ -156,7 +157,7 @@ function renderWatermarkHTML(watermark) {
         white-space: nowrap;
         user-select: none;
         font-family: Arial, sans-serif;
-      ">${watermark}</span>
+      ">${escapeHtml(watermark)}</span>
     </div>
   `;
 }
@@ -248,14 +249,14 @@ export function renderSheetPreview({
       if (countBadge) countBadge.textContent = `${photos.length}`;
 
       queueList.innerHTML = photos.map((p, idx) => `
-        <div class="customer-queue-card ${idx === activePhotoIndex ? 'active' : ''}" data-idx="${idx}" title="Click to edit photo adjustments & Name Tag for ${p.name || `Customer #${idx + 1}`}">
+        <div class="customer-queue-card ${idx === activePhotoIndex ? 'active' : ''}" data-idx="${idx}" title="Click to edit photo adjustments & Name Tag for ${escapeHtml(p.name || `Customer #${idx + 1}`)}">
           <div class="customer-thumb-wrap">
-            <img src="${p.thumbUrl || p.dataUrl}" alt="${p.name}" />
+            <img src="${p.thumbUrl || p.dataUrl}" alt="${escapeHtml(p.name)}" />
             <span class="customer-num-badge">#${idx + 1}</span>
           </div>
           <div class="customer-card-body">
             <div class="customer-card-header">
-              <input type="text" class="customer-card-name-input" data-cust-idx="${idx}" value="${p.name || `Customer #${idx + 1}`}" title="Click to rename customer" />
+              <input type="text" class="customer-card-name-input" data-cust-idx="${idx}" value="${escapeHtml(p.name || `Customer #${idx + 1}`)}" title="Click to rename customer" />
               <div class="customer-card-header-actions" style="display:flex;align-items:center;gap:3px">
                 <button class="btn-cust-duplicate" data-dup-idx="${idx}" title="Duplicate this customer photo & package">⧉</button>
                 ${photos.length > 1 ? `

@@ -4,6 +4,7 @@
  * corner crop marks, ID Name Tag banners, multi-photo layouts, and print execution.
  */
 import { toast } from './toast.js';
+import { escapeHtml } from './escapeHtml.js';
 import { getCSSFilterString, getCSSTransformString } from '../components/ImageAdjustments.js';
 
 let styleEl = null;
@@ -64,7 +65,7 @@ function renderPrintWatermark(watermark) {
   if (!watermark) return '';
   return `
     <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:6;overflow:hidden;">
-      <span style="font-weight:900;font-size:14pt;color:rgba(220,38,38,0.28);text-transform:uppercase;transform:rotate(-35deg);letter-spacing:1.5px;white-space:nowrap;font-family:Arial,sans-serif;">${watermark}</span>
+      <span style="font-weight:900;font-size:14pt;color:rgba(220,38,38,0.28);text-transform:uppercase;transform:rotate(-35deg);letter-spacing:1.5px;white-space:nowrap;font-family:Arial,sans-serif;">${escapeHtml(watermark)}</span>
     </div>
   `;
 }
@@ -77,8 +78,8 @@ function renderPrintFooter(sheetObj, showFooterInfo) {
   const dateStr = new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
   return `
     <div style="position:absolute;bottom:0.06in;left:0.25in;right:0.25in;font-size:6.5pt;color:#64748b;font-family:monospace;display:flex;justify-content:space-between;border-top:0.35pt solid #cbd5e1;padding-top:2px;">
-      <span>AutoFit Studio • ${sheetObj.name} (${sheetObj.w}″×${sheetObj.h}″)</span>
-      <span>${dateStr}</span>
+      <span>AutoFit Studio • ${escapeHtml(sheetObj.name)} (${sheetObj.w}″×${sheetObj.h}″)</span>
+      <span>${escapeHtml(dateStr)}</span>
     </div>
   `;
 }
@@ -103,9 +104,9 @@ function renderPrintNameTag(nameTag) {
       z-index: 5;
     ">
       <div style="font-size: 7pt; font-weight: bold; letter-spacing: 0.5px; line-height: 1.1;">
-        ${nameTag.text}
+        ${escapeHtml(nameTag.text)}
       </div>
-      ${nameTag.sub ? `<div style="font-size: 5.5pt; opacity: 0.85; line-height: 1;">${nameTag.sub}</div>` : ''}
+      ${nameTag.sub ? `<div style="font-size: 5.5pt; opacity: 0.85; line-height: 1;">${escapeHtml(nameTag.sub)}</div>` : ''}
     </div>
   `;
 }

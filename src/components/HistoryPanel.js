@@ -4,6 +4,7 @@
  */
 import { loadHistory, removeFromHistory, clearHistory } from '../lib/history.js';
 import { getTodaySalesSummary, downloadAuditCSV, clearAuditLogs } from '../lib/audit.js';
+import { escapeHtml } from '../lib/escapeHtml.js';
 import { toast } from '../lib/toast.js';
 
 export function HistoryPanelHTML() {
@@ -98,16 +99,16 @@ export function initHistoryPanel(containerEl, onSelectPhoto) {
     }
 
     listEl.innerHTML = items.map(item => `
-      <div class="history-item fade-in" data-id="${item.id}" title="Click to reload ${item.name}">
-        <img class="history-thumb" src="${item.thumbUrl || item.dataUrl}" alt="${item.name}" />
+      <div class="history-item fade-in" data-id="${escapeHtml(item.id)}" title="Click to reload ${escapeHtml(item.name)}">
+        <img class="history-thumb" src="${item.thumbUrl || item.dataUrl}" alt="${escapeHtml(item.name)}" />
         <div class="history-info">
-          <div class="history-name">${item.name}</div>
+          <div class="history-name">${escapeHtml(item.name)}</div>
           <div class="history-meta">
             ${item.dimensions ? `<span>${item.dimensions.width}×${item.dimensions.height}</span>` : ''}
-            <span class="history-date">${item.savedAt || ''}</span>
+            <span class="history-date">${escapeHtml(item.savedAt || '')}</span>
           </div>
         </div>
-        <button class="btn-history-delete" data-delete-id="${item.id}" title="Remove from history" aria-label="Delete">
+        <button class="btn-history-delete" data-delete-id="${escapeHtml(item.id)}" title="Remove from history" aria-label="Delete">
           &times;
         </button>
       </div>

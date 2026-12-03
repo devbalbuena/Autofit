@@ -3,6 +3,7 @@
  * Generates an official, thermal-printable or bond-printable claim slip
  * with customer details, ID packages ordered, total pricing, and claim code.
  */
+import { escapeHtml } from '../lib/escapeHtml.js';
 
 export function ClaimSlipModalHTML() {
   return `
@@ -196,10 +197,10 @@ export function initClaimSlipModal(containerEl, getOrderData) {
           return `
             <div style="display:flex; justify-content:space-between; align-items:center;">
               <div>
-                <div style="font-weight:700;">${name}</div>
-                <div style="font-size:10px; color:#64748b;">${sizeLabel} × ${qty} pcs</div>
+                <div style="font-weight:700;">${escapeHtml(name)}</div>
+                <div style="font-size:10px; color:#64748b;">${escapeHtml(sizeLabel)} × ${qty} pcs</div>
               </div>
-              <div style="font-weight:700;">${currency}${lineTotal.toFixed(2)}</div>
+              <div style="font-weight:700;">${escapeHtml(currency)}${lineTotal.toFixed(2)}</div>
             </div>
           `;
         }).join('');
