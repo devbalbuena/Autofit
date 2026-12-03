@@ -2,7 +2,7 @@
  * AutoFit Offline Service Worker
  * Enables print shops to run AutoFit without an active internet connection.
  */
-const CACHE_NAME = 'autofit-v1';
+const CACHE_NAME = 'autofit-v2';
 const PRECACHE_ASSETS = [
   '/',
   '/index.html',
@@ -34,6 +34,20 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
   const url = new URL(event.request.url);
+
+  // Network-first for HTML navigation so deploys take effect immediately when online
+  if (event.request.mode === 'navigate') {
+    event.respondWith(
+      fetch(event.request).then((networkResponse) => {
+        if (networkResponse && networkResponse.status === 200) {
+          const responseToCache = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put('/index.html', responseToCache));
+        }
+        return networkResponse;
+      }).catch(() => caches.match('/index.html'))
+    );
+    return;
+  }
 
   // Cache-first for same-origin static assets
   if (url.origin === self.location.origin) {
