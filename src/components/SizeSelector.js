@@ -13,6 +13,7 @@ import {
   getUnitPreference,
 } from '../lib/sizes.js';
 import { toast } from '../lib/toast.js';
+import { escapeHtml } from '../lib/escapeHtml.js';
 
 export function SizeSelectorHTML() {
   return `
@@ -131,10 +132,10 @@ export function initSizeSelector(containerEl, onSelect, currentSizeId) {
         const isSelected = s.id === selectedId;
         const dimText = s.isCombo ? s.label : formatSizeDimensions(s.w, s.h);
         return `
-          <div class="size-compact-item ${isSelected ? 'active' : ''}" data-size="${s.id}">
-            <div class="size-compact-title">${s.name} ${s.isCombo ? '★' : ''}</div>
-            <div class="size-compact-dim">${dimText}</div>
-            ${s.isCustom ? `<button class="btn-custom-delete" data-del-id="${s.id}" style="position:static;margin-left:6px;">&times;</button>` : ''}
+          <div class="size-compact-item ${isSelected ? 'active' : ''}" data-size="${escapeHtml(s.id)}">
+            <div class="size-compact-title">${escapeHtml(s.name)} ${s.isCombo ? '★' : ''}</div>
+            <div class="size-compact-dim">${escapeHtml(dimText)}</div>
+            ${s.isCustom ? `<button class="btn-custom-delete" data-del-id="${escapeHtml(s.id)}" style="position:static;margin-left:6px;">&times;</button>` : ''}
           </div>
         `;
       }).join('');
@@ -161,21 +162,21 @@ export function initSizeSelector(containerEl, onSelect, currentSizeId) {
 
         if (s.isCombo) {
           return `
-            <div class="size-card size-card-combo ${isSelected ? 'active' : ''}" data-size="${s.id}" tabindex="0" role="button" aria-pressed="${isSelected}">
+            <div class="size-card size-card-combo ${isSelected ? 'active' : ''}" data-size="${escapeHtml(s.id)}" tabindex="0" role="button" aria-pressed="${isSelected}">
               <div class="combo-badge">🪪 Combo Pack</div>
-              <div class="size-card-name">${s.name}</div>
-              <div class="size-card-dim" style="font-size:9.5px;color:var(--accent)">${s.label}</div>
+              <div class="size-card-name">${escapeHtml(s.name)}</div>
+              <div class="size-card-dim" style="font-size:9.5px;color:var(--accent)">${escapeHtml(s.label)}</div>
             </div>
           `;
         }
 
         if (s.isCustom) {
           return `
-            <div class="size-card size-card-custom ${isSelected ? 'active' : ''}" data-size="${s.id}" tabindex="0" role="button" aria-pressed="${isSelected}">
-              <button class="btn-custom-delete" data-del-id="${s.id}" title="Delete Custom Size">&times;</button>
+            <div class="size-card size-card-custom ${isSelected ? 'active' : ''}" data-size="${escapeHtml(s.id)}" tabindex="0" role="button" aria-pressed="${isSelected}">
+              <button class="btn-custom-delete" data-del-id="${escapeHtml(s.id)}" title="Delete Custom Size">&times;</button>
               <div class="combo-badge" style="background:rgba(245,158,11,0.15);color:#f59e0b">📐 Custom</div>
-              <div class="size-card-name">${s.name}</div>
-              <div class="size-card-dim">${dimText}</div>
+              <div class="size-card-name">${escapeHtml(s.name)}</div>
+              <div class="size-card-dim">${escapeHtml(dimText)}</div>
             </div>
           `;
         }
@@ -185,10 +186,10 @@ export function initSizeSelector(containerEl, onSelect, currentSizeId) {
         const previewW = Math.min(Math.max(Math.round(previewH * aspect), 14), 46);
 
         return `
-          <div class="size-card ${isSelected ? 'active' : ''}" data-size="${s.id}" tabindex="0" role="button" aria-pressed="${isSelected}">
+          <div class="size-card ${isSelected ? 'active' : ''}" data-size="${escapeHtml(s.id)}" tabindex="0" role="button" aria-pressed="${isSelected}">
             <div class="size-card-preview" style="width:${previewW}px;height:${previewH}px"></div>
-            <div class="size-card-name">${s.name}</div>
-            <div class="size-card-dim">${dimText}</div>
+            <div class="size-card-name">${escapeHtml(s.name)}</div>
+            <div class="size-card-dim">${escapeHtml(dimText)}</div>
           </div>
         `;
       }).join('');

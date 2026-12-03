@@ -33,6 +33,7 @@ import { exportHighResPNG, exportHighResPDF } from './lib/exporter.js';
 import { getStudioTemplates, saveStudioTemplate, deleteStudioTemplate } from './lib/templates.js';
 import { logPrintJob } from './lib/audit.js';
 import { initAnnouncer, announce } from './lib/a11y.js';
+import { escapeHtml } from './lib/escapeHtml.js';
 
 // Helper to render sheet paper <optgroup> dropdown options
 function renderSheetOptionsHTML(selectedId) {
@@ -46,14 +47,14 @@ function renderSheetOptionsHTML(selectedId) {
     html += `<optgroup label="Custom Papers">`;
     customSheets.forEach(s => {
       const dimLabel = formatSizeDimensions(s.w, s.h, unit);
-      html += `<option value="${s.id}" ${s.id === selectedId ? 'selected' : ''}>★ ${s.name} (${dimLabel})</option>`;
+      html += `<option value="${escapeHtml(s.id)}" ${s.id === selectedId ? 'selected' : ''}>★ ${escapeHtml(s.name)} (${escapeHtml(dimLabel)})</option>`;
     });
     html += `</optgroup>`;
   }
   html += `<optgroup label="Standard Papers">`;
   standardSheets.forEach(s => {
     const dimLabel = formatSizeDimensions(s.w, s.h, unit);
-    html += `<option value="${s.id}" ${s.id === selectedId ? 'selected' : ''}>${s.name} (${dimLabel})</option>`;
+    html += `<option value="${escapeHtml(s.id)}" ${s.id === selectedId ? 'selected' : ''}>${escapeHtml(s.name)} (${escapeHtml(dimLabel)})</option>`;
   });
   html += `</optgroup>`;
   return html;
@@ -1549,7 +1550,7 @@ function populateTemplateOptions(selectedId = '') {
   let html = '<option value="">⚡ Quick Load Template...</option>';
   tmpls.forEach(t => {
     const icon = t.isBuiltin ? '📦' : '⭐';
-    html += `<option value="${t.id}" ${t.id === selectedId ? 'selected' : ''}>${icon} ${t.name}</option>`;
+    html += `<option value="${escapeHtml(t.id)}" ${t.id === selectedId ? 'selected' : ''}>${icon} ${escapeHtml(t.name)}</option>`;
   });
   templateSelect.innerHTML = html;
   updateDeleteTemplateBtn();
@@ -1574,8 +1575,9 @@ if (templateSelect) {
       sizeSelector.setSelected(tmpl.sizeId);
     }
     if (tmpl.sheetId) {
-      state.sheetId = tmpl.sheetId;
-      sheetSelect.value = tmpl.sheetId;
+      const resolvedSheet = getSheetById(tmpl.sheetId);
+      state.sheetId = resolvedSheet.id;
+      sheetSelect.value = resolvedSheet.id;
       updateDeleteCustomSheetBtn();
     }
     if (tmpl.orientation) state.orientation = tmpl.orientation;
