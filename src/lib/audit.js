@@ -67,6 +67,18 @@ export function logPrintJob({
   return newRecord;
 }
 
+export function removeAuditLog(id) {
+  const updated = getAuditLogs().filter(l => l.id !== id);
+  if (typeof localStorage !== 'undefined') {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+    } catch (err) {
+      console.warn('Failed to update audit logs:', err);
+    }
+  }
+  return updated;
+}
+
 export function clearAuditLogs() {
   if (typeof localStorage !== 'undefined') {
     localStorage.removeItem(STORAGE_KEY);

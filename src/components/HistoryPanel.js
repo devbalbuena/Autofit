@@ -3,7 +3,7 @@
  * Displays list of recently used photos with thumbnail previews, metadata, and removal controls.
  */
 import { loadHistory, removeFromHistory, clearHistory } from '../lib/history.js';
-import { getTodaySalesSummary, downloadAuditCSV, clearAuditLogs } from '../lib/audit.js';
+import { getAuditLogs, getTodaySalesSummary, downloadAuditCSV, removeAuditLog, clearAuditLogs } from '../lib/audit.js';
 import { escapeHtml } from '../lib/escapeHtml.js';
 import { toast } from '../lib/toast.js';
 
@@ -27,6 +27,7 @@ export function HistoryPanelHTML() {
           <span id="audit-today-jobs">0 Jobs Recorded</span>
           <button class="btn-text-action" id="btn-clear-audit-logs" style="color:var(--danger); font-size:10px;" title="Reset audit log">Clear Ledger</button>
         </div>
+        <div id="audit-recent-jobs" style="margin-top:8px; padding-top:6px; border-top:1px dashed var(--border-subtle); display:none; flex-direction:column; gap:4px; max-height:140px; overflow-y:auto;"></div>
       </div>
 
       <!-- ── SECTION B: Recent Photos ── -->
@@ -51,6 +52,7 @@ export function initHistoryPanel(containerEl, onSelectPhoto) {
   const clearAuditBtn  = containerEl.querySelector('#btn-clear-audit-logs');
   const todayRevenueEl = containerEl.querySelector('#audit-today-revenue');
   const todayJobsEl    = containerEl.querySelector('#audit-today-jobs');
+  const recentJobsEl   = containerEl.querySelector('#audit-recent-jobs');
 
   function renderAuditSummary() {
     const summary = getTodaySalesSummary();
@@ -59,6 +61,35 @@ export function initHistoryPanel(containerEl, onSelectPhoto) {
     }
     if (todayJobsEl) {
       todayJobsEl.textContent = `${summary.totalJobs} Jobs (${summary.totalPhotos} Photos)`;
+    }
+    if (recentJobsEl) {
+      const recent = getAuditLogs().slice(0, 10);
+      if (recent.length === 0) {
+        recentJobsEl.style.display = 'none';
+        recentJobsEl.innerHTML = '';
+      } else {
+        recentJobsEl.style.display = 'flex';
+        recentJobsEl.innerHTML = recent.map(job => `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; font-size:10.5px; color:var(--ink-secondary); padding:2px 0;">
+            <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${escapeHtml(job.paperSize)} • ${escapeHtml(job.date)} ${escapeHtml(job.time)}">
+              <b>${escapeHtml(job.jobType)}</b> · ${job.totalPhotos || 0}p · ${escapeHtml((job.time || '').slice(0, 5))}
+            </span>
+            <span style="display:flex; align-items:center; gap:4px; flex-shrink:0; font-family:var(--font-mono);">
+              <span>${escapeHtml(job.currency || '₱')}${(job.grossRevenue || 0).toFixed(2)}</span>
+              <button class="btn-audit-delete" data-audit-delete-id="${escapeHtml(job.id)}" title="Remove job" aria-label="Remove print job" style="background:none;border:none;color:var(--ink-muted);cursor:pointer;padding:0 2px;font-size:12px;line-height:1;">&times;</button>
+            </span>
+          </div>
+        `).join('');
+
+        recentJobsEl.querySelectorAll('.btn-audit-delete').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            removeAuditLog(btn.dataset.auditDeleteId);
+            renderAuditSummary();
+            toast('Print job removed from ledger', 'info', 2000);
+          });
+        });
+      }
     }
   }
 
