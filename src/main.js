@@ -1235,8 +1235,10 @@ function recordAuditEntry(jobType, sheetObj, tiling) {
       pricing = JSON.parse(localStorage.getItem('autofit_pricing_config') || '{}');
     } catch (e) {}
 
-    const pricePerId = parseFloat(pricing.pricePerId || 30);
-    const paperCost = parseFloat(pricing.paperCost || 5);
+    const parsedPrice = parseFloat(pricing.pricePerId);
+    const parsedCost = parseFloat(pricing.paperCost);
+    const pricePerId = Number.isFinite(parsedPrice) ? parsedPrice : 30;
+    const paperCost = Number.isFinite(parsedCost) ? parsedCost : 5;
     const totalPhotosCount = tiling?.total || state.photos.length;
     const gross = totalPhotosCount * pricePerId;
     const net = Math.max(0, gross - paperCost);

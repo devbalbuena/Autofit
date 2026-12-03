@@ -18,6 +18,13 @@ export function getAuditLogs() {
   }
 }
 
+function getLocalDateString(date = new Date()) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
 export function logPrintJob({
   jobType = 'Print',
   paperSize = 'Letter',
@@ -28,7 +35,7 @@ export function logPrintJob({
   currency = '₱'
 } = {}) {
   const now = new Date();
-  const dateStr = now.toISOString().slice(0, 10);
+  const dateStr = getLocalDateString(now);
   const timeStr = now.toTimeString().slice(0, 8);
 
   const newRecord = {
@@ -68,7 +75,7 @@ export function clearAuditLogs() {
 
 export function getTodaySalesSummary() {
   const logs = getAuditLogs();
-  const today = new Date().toISOString().slice(0, 10);
+  const today = getLocalDateString();
   const todayLogs = logs.filter(l => l.date === today);
 
   const totalJobs = todayLogs.length;
@@ -120,7 +127,7 @@ export function generateAuditCSV(records = null) {
 
 export function downloadAuditCSV(records = null, fileName = null) {
   const csvContent = generateAuditCSV(records);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = getLocalDateString();
   const finalName = fileName || `autofit-daily-sales-${today}.csv`;
 
   const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
