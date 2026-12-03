@@ -2,7 +2,6 @@
  * exporter.js — 300 DPI High-Resolution Image & Print-Ready PDF Exporter
  * Renders exact layout, crop marks, Name Tags, and transforms to a high-resolution canvas.
  */
-import { jsPDF } from 'jspdf';
 import { toast } from './toast.js';
 import { getCSSFilterString } from '../components/ImageAdjustments.js';
 
@@ -338,7 +337,10 @@ export async function exportHighResPDF(params) {
   toast('Generating 300 DPI print-ready PDF...', 'info', 2500);
 
   try {
-    const canvas = await renderSheetToCanvas(params);
+    const [{ jsPDF }, canvas] = await Promise.all([
+      import('jspdf'),
+      renderSheetToCanvas(params),
+    ]);
     const imgData = canvas.toDataURL('image/jpeg', 0.95);
 
     const doc = new jsPDF({
