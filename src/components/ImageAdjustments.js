@@ -405,9 +405,18 @@ export function initImageAdjustments(containerEl, onChange, currentState = {}) {
     }
     if (valSepia)     valSepia.textContent = `${state.sepia || 0}%`;
     if (btnBW)        btnBW.classList.toggle('active', state.isBW);
-    if (groupSat)     groupSat.style.opacity = state.isBW ? '0.4' : '1';
-    if (groupTemp)    groupTemp.style.opacity = state.isBW ? '0.4' : '1';
-    if (groupSepia)   groupSepia.style.opacity = state.isBW ? '0.4' : '1';
+    if (groupSat) {
+      groupSat.style.opacity = state.isBW ? '0.4' : '1';
+      groupSat.style.pointerEvents = state.isBW ? 'none' : 'auto';
+    }
+    if (groupTemp) {
+      groupTemp.style.opacity = state.isBW ? '0.4' : '1';
+      groupTemp.style.pointerEvents = state.isBW ? 'none' : 'auto';
+    }
+    if (groupSepia) {
+      groupSepia.style.opacity = state.isBW ? '0.4' : '1';
+      groupSepia.style.pointerEvents = state.isBW ? 'none' : 'auto';
+    }
   }
 
   const sliderZoom   = containerEl.querySelector('#slider-zoom');
@@ -675,30 +684,21 @@ export function initImageAdjustments(containerEl, onChange, currentState = {}) {
         valPanY.textContent = `${state.panY > 0 ? '+' : ''}${state.panY}%`;
       }
     },
-    updateState: (newState) => {
+    updateState: (newState, { silent = false } = {}) => {
       state = { ...state, ...newState };
-      if (sliderBright) sliderBright.value = state.brightness;
-      if (valBright) valBright.textContent = `${state.brightness}%`;
-      if (sliderContr) sliderContr.value = state.contrast;
-      if (valContr) valContr.textContent = `${state.contrast}%`;
-      if (sliderSat) sliderSat.value = state.saturation;
-      if (valSat) valSat.textContent = `${state.saturation}%`;
-      if (sliderTemp) sliderTemp.value = state.temperature || 0;
-      if (valTemp) {
-        const t = state.temperature || 0;
-        valTemp.textContent = t > 0 ? `+${t} Warm` : (t < 0 ? `${t} Cool` : '0 (Neutral)');
-      }
-      if (sliderSepia) sliderSepia.value = state.sepia || 0;
-      if (valSepia) valSepia.textContent = `${state.sepia || 0}%`;
-      if (sliderZoom) sliderZoom.value = Math.round(state.zoom * 100);
-      if (valZoom) valZoom.textContent = `${Math.round(state.zoom * 100)}%`;
+      syncColorControls();
+      const zoomPct = Math.round(state.zoom * 100);
+      if (sliderZoom) sliderZoom.value = zoomPct;
+      if (valZoom) valZoom.textContent = `${zoomPct}%`;
+      zoomChips.forEach(c => c.classList.toggle('active', parseInt(c.dataset.framingZoom, 10) === zoomPct));
       if (sliderPanX) sliderPanX.value = state.panX;
       if (valPanX) valPanX.textContent = `${state.panX > 0 ? '+' : ''}${state.panX}%`;
       if (sliderPanY) sliderPanY.value = state.panY;
       if (valPanY) valPanY.textContent = `${state.panY > 0 ? '+' : ''}${state.panY}%`;
+      panYChips.forEach(c => c.classList.toggle('active', parseInt(c.dataset.framingPany, 10) === state.panY));
+      if (btnRotateCW) btnRotateCW.innerHTML = `<span>↻</span> +90° (${state.rotation || 0}°)`;
       if (sliderTilt) sliderTilt.value = state.tilt || 0;
       if (valTilt) valTilt.textContent = (state.tilt || 0) > 0 ? `+${(state.tilt || 0).toFixed(1)}°` : `${(state.tilt || 0).toFixed(1)}°`;
-      if (btnBW) btnBW.classList.toggle('active', state.isBW);
       if (btnFlipH) btnFlipH.classList.toggle('active', state.flipH);
       if (btnFlipV) btnFlipV.classList.toggle('active', state.flipV);
       if (checkOval) checkOval.checked = state.showOval;
@@ -709,7 +709,7 @@ export function initImageAdjustments(containerEl, onChange, currentState = {}) {
       if (bgPicker) {
         bgPicker.querySelectorAll('.bg-tint-btn').forEach(b => b.classList.toggle('active', b.dataset.bg === state.bgPreset));
       }
-      notify();
+      if (!silent) notify();
     },
   };
 }
