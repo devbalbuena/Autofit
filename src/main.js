@@ -1002,14 +1002,12 @@ if (dockBtnShortcuts) {
 }
 
 const complianceModal = initComplianceModal(document.body, (std) => {
-  // Apply size
-  if (std.sizeId && std.sizeId !== 'custom') {
-    sizeSelector.setSelected(std.sizeId);
-  }
-
-  // Apply to active photo adjustments
+  // Apply to active customer size & photo adjustments
   if (state.photos.length > 0 && state.photos[state.activePhotoIndex]) {
     const photo = state.photos[state.activePhotoIndex];
+    if (std.sizeId && std.sizeId !== 'custom') {
+      photo.sizeId = std.sizeId;
+    }
     if (!photo.adjustments) photo.adjustments = createDefaultAdjustments();
 
     if (std.bgPreset) photo.adjustments.bgPreset = std.bgPreset;
@@ -1023,10 +1021,15 @@ const complianceModal = initComplianceModal(document.body, (std) => {
       photo.adjustments.nameTag.enabled = false;
     }
 
+    if (std.sizeId && std.sizeId !== 'custom') {
+      sizeSelector.setSelected(std.sizeId);
+    }
     imageAdjustmentsController.updateState(photo.adjustments);
-    updatePreview();
     toast(`Applied ${std.name} standards (${std.dimensionsLabel})`, 'success', 3500);
   } else {
+    if (std.sizeId && std.sizeId !== 'custom') {
+      sizeSelector.setSelected(std.sizeId);
+    }
     toast(`Selected ${std.name} (${std.dimensionsLabel}). Load a photo to view guidelines!`, 'info', 3500);
   }
 });
