@@ -477,6 +477,7 @@ export function initPrintSettings(containerEl, onChange, currentState = {}) {
 
   if (selectCurrency) selectCurrency.addEventListener('change', recalculateEconomics);
   if (inputPaperCost) inputPaperCost.addEventListener('input', recalculateEconomics);
+  if (inputPricePerId) inputPricePerId.addEventListener('input', recalculateEconomics);
   recalculateEconomics();
 
   const btnBackupExport = containerEl.querySelector('#btn-backup-export');
